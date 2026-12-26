@@ -158,6 +158,10 @@ class HexStrikeClient:
         self.server_url = server_url.rstrip("/")
         self.timeout = timeout
         self.session = requests.Session()
+        # Same token as the server; only needed when the server has one
+        token = os.environ.get("HEXSTRIKE_API_TOKEN", "").strip()
+        if token:
+            self.session.headers["Authorization"] = f"Bearer {token}"
 
         # Try to connect to server with retries
         connected = False

@@ -643,6 +643,7 @@ python3 hexstrike_mcp.py --debug
 ## Security Considerations
 
 ⚠️ **Important Security Notes**:
+- The API runs commands on its machine. It listens on `127.0.0.1` only; to reach it from another machine, set the same `HEXSTRIKE_API_TOKEN` for the server and the MCP client, then start the server with `--host 0.0.0.0`. The token travels in plain HTTP, so use a trusted network or a tunnel
 - This tool provides AI agents with powerful system access
 - Run in isolated environments or dedicated security testing VMs
 - AI agents can execute arbitrary security tools - ensure proper oversight

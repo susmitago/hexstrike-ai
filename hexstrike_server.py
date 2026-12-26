@@ -40,6 +40,7 @@ import venv
 import zipfile
 from pathlib import Path
 from flask import Flask, request, jsonify
+from hexstrike_auth import TOKEN_ENV, protect, require_safe_bind
 import psutil
 import signal
 import requests
@@ -97,6 +98,8 @@ app.config['JSON_SORT_KEYS'] = False
 # API Configuration
 API_PORT = int(os.environ.get('HEXSTRIKE_PORT', 8888))
 API_HOST = os.environ.get('HEXSTRIKE_HOST', '127.0.0.1')
+API_TOKEN = os.environ.get(TOKEN_ENV, '').strip()
+protect(app, API_TOKEN)
 
 # ============================================================================
 # MODERN VISUAL ENGINE (v2.0 ENHANCEMENT)
@@ -17260,7 +17263,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the HexStrike AI API Server")
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument("--port", type=int, default=API_PORT, help=f"Port for the API server (default: {API_PORT})")
+    parser.add_argument("--host", default=API_HOST, help=f"Address to listen on (default: {API_HOST}); other machines need {TOKEN_ENV}")
     args = parser.parse_args()
+    require_safe_bind(args.host, API_TOKEN)
 
     if args.debug:
         DEBUG_MODE = True
@@ -17286,4 +17291,4 @@ if __name__ == "__main__":
         if line.strip():
             logger.info(line)
 
-    app.run(host="0.0.0.0", port=API_PORT, debug=DEBUG_MODE)
+    app.run(host=args.host, port=API_PORT, debug=DEBUG_MODE)
